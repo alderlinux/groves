@@ -30,7 +30,7 @@ The definition file carries its own `version`; a build refuses a file with a new
 5. **Verify locally.**
    ```sh
    flatpak-builder --user --install --force-clean build-dir flatpak/dev.alderlinux.Groves.yaml
-   flatpak run org.flatpak.Builder --version   # once: provides the linter
+   # the linter comes from: flatpak install flathub org.flatpak.Builder
    flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest flatpak/dev.alderlinux.Groves.yaml
    flatpak run --command=flatpak-builder-lint org.flatpak.Builder repo repo
    appstreamcli validate --pedantic data/dev.alderlinux.Groves.metainfo.xml

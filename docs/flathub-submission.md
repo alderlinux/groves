@@ -57,4 +57,4 @@ Linter exception to request: `finish-args-flatpak-spawn-access` (an `exceptions`
 
 - [ ] Accept the invitation to the new `flathub/dev.alderlinux.Groves` repository; enable two-factor.
 - [ ] Verify the app ID domain.
-- [ ] Set up the `x-checker-data` updates (VTE, simdutf, fast_float already carry them).
+- [ ] Add `x-checker-data` to simdutf and fast_float (only VTE has it now) so the update bot covers them.
