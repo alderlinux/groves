@@ -95,6 +95,7 @@ impl Bridge {
             return;
         };
         let emit = |name: &str, args: glib::Variant| {
+            debug_assert!(SIGNALS.contains(&name), "{name} is not in the description");
             if let Err(e) = conn.emit_signal(None, PATH, INTERFACE, name, Some(&args)) {
                 eprintln!("could not emit {name}: {e}");
             }
