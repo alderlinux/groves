@@ -32,8 +32,8 @@ finish-args:
   - --filesystem=xdg-data/icons:create
   # Exporting a command writes a small wrapper script here. This is the one
   # permission a reviewer may question; if it is refused, the command export
-  # is dropped (the app export does not depend on it) and the Export dialog
-  # hides the command field when the folder is not writable.
+  # is dropped (the app export does not depend on it); without the permission
+  # Groves reports that the folder is not writable.
   - --filesystem=~/.local/bin:create
 build-options:
   append-path: /usr/lib/sdk/rust-stable/bin
