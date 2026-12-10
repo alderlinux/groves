@@ -1,6 +1,6 @@
 use crate::error::EngineError;
 use crate::host::FlatpakMode;
-use groves_core::launch::{terminal_command, vscode_folder_uri};
+use groves_core::launch::{terminal_command, vscode_folder_uri, vscode_link};
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
@@ -91,13 +91,19 @@ pub fn open_terminal(grove: &str, mode: FlatpakMode) -> Result<String, EngineErr
 ///
 /// # Errors
 ///
-/// [`EngineError::Launch`] when `code` is not installed or cannot start.
+/// [`EngineError::Launch`] when neither the `code` command nor a way to open
+/// a `vscode://` link (`xdg-open`) is available, or it cannot start.
 pub fn open_vscode(grove: &str, folder: &str, mode: FlatpakMode) -> Result<(), EngineError> {
-    if !host_has(mode, "code") {
-        return Err(EngineError::Launch(
-            "VS Code (the `code` command) was not found on this computer".into(),
-        ));
+    if host_has(mode, "code") {
+        let uri = vscode_folder_uri(grove, folder);
+        return spawn_detached(vec!["code".into(), "--folder-uri".into(), uri], mode);
     }
-    let uri = vscode_folder_uri(grove, folder);
-    spawn_detached(vec!["code".into(), "--folder-uri".into(), uri], mode)
+    // A Flatpak or Snap VS Code has no `code` on the path but handles the link.
+    if host_has(mode, "xdg-open") {
+        return spawn_detached(vec!["xdg-open".into(), vscode_link(grove, folder)], mode);
+    }
+    Err(EngineError::Launch(
+        "VS Code was not found: there is no `code` command and nothing to open a vscode:// link"
+            .into(),
+    ))
 }

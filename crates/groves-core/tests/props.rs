@@ -250,6 +250,13 @@ fn vscode_uri_hex_encodes_the_container() {
 }
 
 #[test]
+fn vscode_link_is_the_scheme_handler_form() {
+    let l = groves_core::launch::vscode_link("rust", "/p");
+    assert!(l.starts_with("vscode://vscode-remote/attached-container+"));
+    assert!(l.ends_with("/p"));
+}
+
+#[test]
 fn update_outputs_are_parsed() {
     use groves_core::update::PackageManager as P;
     assert_eq!(
