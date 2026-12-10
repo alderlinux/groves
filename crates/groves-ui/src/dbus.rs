@@ -105,10 +105,7 @@ impl Bridge {
                 .find(|b| b.id == e.id)
                 .is_some_and(|b| b.state == e.state && b.updates == e.updates && b.name == e.name);
             if !same {
-                emit(
-                    "GroveChanged",
-                    (e.name.as_str(), e.state, e.updates).to_variant(),
-                );
+                emit(CHANGED, (e.name.as_str(), e.state, e.updates).to_variant());
             }
         }
         for b in &before {
