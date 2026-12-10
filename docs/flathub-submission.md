@@ -7,7 +7,9 @@ Everything below is ready to do once they say so. Status as of 10 December 2026.
 
 - [x] Manifest `flatpak/dev.alderlinux.Groves.yaml` (GNOME 51 runtime, `rust-stable` extension,
       VTE, simdutf and fast_float built in the manifest), builds with `flatpak-builder` locally.
-- [x] `flatpak-builder-lint manifest`: one warning, `finish-args-flatpak-spawn-access` (see below).
+- [x] `flatpak-builder-lint manifest` and `builddir`: one warning, `finish-args-flatpak-spawn-access` (see below), and
+      one error, `appstream-missing-screenshots`, which stays until the `v0.1.0` tag exists (the screenshot
+      URLs point at it) and is re-run then.
 - [x] Metainfo with name, summary, description, OARS, branding colours, screenshots, releases,
       `provides` (binary, D-Bus name); `appstreamcli validate --pedantic` clean offline.
 - [x] Design v3 icon (scalable SVG), desktop file, D-Bus service file and interface description.
