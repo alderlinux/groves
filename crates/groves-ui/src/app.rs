@@ -184,6 +184,7 @@ pub struct App {
     pub toast_seq: u64,
     pub refreshing: bool,
     pub refresh_again: bool,
+    dbus: crate::dbus::Bridge,
     running_names: Arc<Mutex<Vec<String>>>,
     stop: Arc<AtomicBool>,
 }
@@ -500,9 +501,12 @@ impl SimpleComponent for App {
             toast_seq: 0,
             refreshing: false,
             refresh_again: false,
+            dbus: crate::dbus::Bridge::default(),
             running_names: Arc::new(Mutex::new(Vec::new())),
             stop: Arc::new(AtomicBool::new(false)),
         };
+        let mut model = model;
+        model.dbus.register(sender.input_sender());
         worker::connect(sender.input_sender().clone());
         autocreate_hook(&sender);
         screenshot_hook(&root, &sender);
@@ -517,6 +521,7 @@ impl SimpleComponent for App {
         let tx = sender.input_sender().clone();
         self.toast = None;
         self.update_inner(msg, sender.clone(), tx);
+        self.publish_dbus();
         if self.toast.is_some() {
             self.toast_seq = self.toast_seq.wrapping_add(1);
         }
@@ -532,6 +537,24 @@ impl SimpleComponent for App {
 }
 
 impl App {
+    fn publish_dbus(&mut self) {
+        let entries = self
+            .groves
+            .iter()
+            .map(|g| crate::dbus::Entry {
+                id: g.def.id.clone(),
+                name: g.def.name.to_string(),
+                image: g.def.image.to_string(),
+                state: crate::dbus::state_word(&g.state),
+                updates: g
+                    .updates
+                    .map_or(-1, |(n, _)| i32::try_from(n).unwrap_or(i32::MAX)),
+                is_default: self.default_grove.as_ref() == Some(&g.def.id),
+            })
+            .collect();
+        self.dbus.publish(entries);
+    }
+
     fn save_default(&self) {
         if let Some(engine) = self.engine() {
             if let Err(e) = groves_engine::save_default(

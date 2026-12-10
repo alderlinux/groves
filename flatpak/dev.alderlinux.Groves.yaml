@@ -96,6 +96,8 @@ modules:
       - install -Dm644 data/dev.alderlinux.Groves.metainfo.xml /app/share/metainfo/dev.alderlinux.Groves.metainfo.xml
       - install -Dm644 data/icons/hicolor/scalable/apps/dev.alderlinux.Groves.svg /app/share/icons/hicolor/scalable/apps/dev.alderlinux.Groves.svg
       # Inter and JetBrains Mono (SIL OFL 1.1), so the look does not depend on host fonts.
+      - install -Dm644 data/dev.alderlinux.Groves.service /app/share/dbus-1/services/dev.alderlinux.Groves.service
+      - install -Dm644 data/dev.alderlinux.Groves1.xml /app/share/dbus-1/interfaces/dev.alderlinux.Groves1.xml
       - install -Dm644 data/fonts/Inter-Variable.ttf /app/share/fonts/groves/Inter-Variable.ttf
       - install -Dm644 data/fonts/JetBrainsMono-Variable.ttf /app/share/fonts/groves/JetBrainsMono-Variable.ttf
       - install -Dm644 data/fonts/Inter-OFL.txt /app/share/licenses/dev.alderlinux.Groves/Inter-OFL.txt

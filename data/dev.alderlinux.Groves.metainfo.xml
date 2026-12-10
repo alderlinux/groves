@@ -60,6 +60,7 @@
   </releases>
   <provides>
     <binary>groves</binary>
+    <dbus type="user">dev.alderlinux.Groves</dbus>
   </provides>
   <launchable type="desktop-id">dev.alderlinux.Groves.desktop</launchable>
   <description>
