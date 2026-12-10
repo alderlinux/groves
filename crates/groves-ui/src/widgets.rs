@@ -180,7 +180,8 @@ fn block_widget(b: &Block) -> BlockParts {
     title.set_ellipsize(gtk::pango::EllipsizeMode::End);
     let detail = label(&b.detail, &["groves-block-detail"]);
     detail.set_ellipsize(gtk::pango::EllipsizeMode::End);
-    detail.set_lines(2);
+    // A line of puller output can hold a line break; keep the block one line high.
+    detail.set_single_line_mode(true);
     root.append(&title);
     root.append(&detail);
     if b.busy {
