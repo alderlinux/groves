@@ -50,7 +50,7 @@ pub struct CreateRequest {
 #[derive(Debug)]
 pub enum Msg {
     // Startup and observation.
-    Connected(Result<Arc<Engine>, String>),
+    Connected(Result<Arc<Engine>, groves_core::diagnosis::Diagnosis>),
     Retry,
     EnableSocket,
     PodmanChanged,
@@ -167,7 +167,7 @@ impl Grove {
 pub enum Connection {
     Connecting,
     Ready(Arc<Engine>),
-    Failed(String),
+    Failed(groves_core::diagnosis::Diagnosis),
 }
 
 pub struct App {
@@ -661,8 +661,10 @@ impl App {
                                     let (n, t) = (name.to_owned(), tx.clone());
                                     std::thread::spawn(move || {
                                         let apps = e.list_apps(&n).unwrap_or_default();
-                                        let pick: Vec<_> =
-                                            apps.into_iter().filter(|a| a.id == "debian-xterm").collect();
+                                        let pick: Vec<_> = apps
+                                            .into_iter()
+                                            .filter(|a| a.id == "debian-xterm")
+                                            .collect();
                                         worker::export(e, t, id, n, pick, Some("git".into()));
                                     });
                                 }

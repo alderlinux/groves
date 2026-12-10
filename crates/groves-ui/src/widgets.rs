@@ -45,7 +45,7 @@ pub struct Rendered {
 #[derive(Clone, PartialEq, Eq)]
 enum Screen {
     Connecting,
-    Failed(String),
+    Failed(groves_core::diagnosis::Diagnosis),
     FirstRun,
     All(Vec<GroveId>, String),
     Detail(GroveId, u64),
@@ -1815,35 +1815,19 @@ fn select_sidebar(list: &gtk::ListBox, page: &Page) {
     }
 }
 
-fn diagnosis(error: &str, sender: &ComponentSender<App>) -> gtk::Widget {
-    let docker_only =
-        groves_engine::which("docker").is_some() && groves_engine::which("podman").is_none();
-    let no_socket = error.contains("podman.socket");
-    let old = error.contains("older than");
-    let (title, text, buttons): (&str, String, Vec<Button>) = if docker_only {
-        (
-            "Groves needs Podman",
-            "Docker is installed, but Groves works with Podman only. Install Podman, then try again.".to_owned(),
-            vec![("Try again", || Msg::Retry, true)],
-        )
-    } else if no_socket {
-        (
-            "Podman's socket is off",
-            "Groves talks to Podman through your user's podman.socket. It is not running. Turning it on runs:\n\nsystemctl --user enable --now podman.socket".to_owned(),
-            vec![("Turn it on", || Msg::EnableSocket, true), ("Try again", || Msg::Retry, false)],
-        )
-    } else if old {
-        (
-            "Podman is too old",
-            format!("{error}. Update Podman to 4.9 or newer, then try again."),
-            vec![("Try again", || Msg::Retry, true)],
-        )
-    } else {
-        (
-            "Could not reach Podman",
-            error.to_owned(),
-            vec![("Try again", || Msg::Retry, true)],
-        )
+fn diagnosis(d: &groves_core::diagnosis::Diagnosis, sender: &ComponentSender<App>) -> gtk::Widget {
+    use groves_core::diagnosis::Condition;
+    let text = match &d.command {
+        Some(c) => format!("{}\n\n{c}", d.text),
+        None => d.text.clone(),
     };
-    status_page("dialog-warning-symbolic", title, &text, &buttons, sender)
+    let buttons: Vec<Button> = if d.condition == Condition::SocketOff {
+        vec![
+            ("Turn it on", || Msg::EnableSocket, true),
+            ("Check again", || Msg::Retry, false),
+        ]
+    } else {
+        vec![("Check again", || Msg::Retry, true)]
+    };
+    status_page("dialog-warning-symbolic", &d.title, &text, &buttons, sender)
 }

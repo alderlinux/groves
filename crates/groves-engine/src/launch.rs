@@ -107,3 +107,42 @@ pub fn open_vscode(grove: &str, folder: &str, mode: FlatpakMode) -> Result<(), E
             .into(),
     ))
 }
+
+/// Look at this computer after a failed connect and say which condition it is.
+#[must_use]
+pub fn diagnose(error: &EngineError) -> groves_core::diagnosis::Diagnosis {
+    use groves_core::diagnosis::{classify, has_subid_range, Distro, Facts, Failure};
+    let failure = match error {
+        EngineError::Podman(groves_podman::Error::NoSocket(_)) => Failure::NoSocket,
+        EngineError::Podman(groves_podman::Error::TooOld { found, needed }) => Failure::TooOld {
+            found: found.clone(),
+            needed: needed.clone(),
+        },
+        other => Failure::Other(other.to_string()),
+    };
+    let sandbox = FlatpakMode::detect() == FlatpakMode::Yes;
+    let read = |p: &str| std::fs::read_to_string(p).ok();
+    let user = std::env::var("USER").unwrap_or_default();
+    let uid = rustix_uid();
+    // Inside the sandbox /etc/subuid is not the host's: do not guess.
+    let subids = if sandbox {
+        None
+    } else {
+        read("/etc/subuid")
+            .zip(read("/etc/subgid"))
+            .map(|(u, g)| has_subid_range(&u, &user, uid) && has_subid_range(&g, &user, uid))
+    };
+    classify(&Facts {
+        failure,
+        podman_installed: (!sandbox).then(|| which("podman").is_some()),
+        docker_installed: which("docker").is_some(),
+        subids,
+        distro: read("/etc/os-release").map_or(Distro::Unknown, |t| Distro::from_os_release(&t)),
+    })
+}
+
+fn rustix_uid() -> u32 {
+    std::fs::metadata("/proc/self")
+        .map(|m| std::os::unix::fs::MetadataExt::uid(&m))
+        .unwrap_or(u32::MAX)
+}
