@@ -655,11 +655,25 @@ impl App {
                             "limits" => sender.input(Msg::AskLimits(id)),
                             "export" => sender.input(Msg::AskExport(id)),
                             "reset" => sender.input(Msg::AskReset(id)),
+                            // Development aid: export XTerm and the git command.
+                            "exportdemo" => {
+                                if let Some(e) = self.engine() {
+                                    let (n, t) = (name.to_owned(), tx.clone());
+                                    std::thread::spawn(move || {
+                                        let apps = e.list_apps(&n).unwrap_or_default();
+                                        let pick: Vec<_> =
+                                            apps.into_iter().filter(|a| a.id == "debian-xterm").collect();
+                                        worker::export(e, t, id, n, pick, Some("git".into()));
+                                    });
+                                }
+                            }
                             _ => {}
                         }
                     }
                 }
             }
+            Msg::ShowNamed(n) if n == "@apps" => self.page = Page::Apps,
+            Msg::ShowNamed(n) if n == "@images" => self.page = Page::Images,
             Msg::ShowNamed(n) => {
                 if let Some(g) = self.groves.iter().find(|g| g.def.name.as_str() == n) {
                     self.page = Page::Detail(g.def.id.clone());

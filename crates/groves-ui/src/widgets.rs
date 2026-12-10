@@ -1642,7 +1642,7 @@ pub fn render(app: &App, w: &mut Widgets, sender: &ComponentSender<App>) {
             }
         })
         .collect();
-    let library = (app.exports.len(), app.images.len());
+    let library = (app.exports.len(), image_rows_of(app).len());
     if r.sidebar.as_ref() != Some(&rows) || r.library != Some(library) {
         rebuild_sidebar(&ui.sidebar_list, &rows, library);
         r.sidebar = Some(rows);
